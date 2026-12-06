@@ -1,5 +1,5 @@
 ﻿#include <QtGui>
-#include <poppler-qt5.h>
+#include <poppler-qt6.h>
 #include <algorithm>
 
 #include "pdfviewer.h"
@@ -24,7 +24,7 @@ bool PdfViewer::setDocument(const QString &filePath)
 {
     Poppler::Document *oldDocument = m_doc;
 
-    m_doc = Poppler::Document::load(filePath);
+    m_doc = Poppler::Document::load(filePath).release();
 
     if (!m_doc)
         return false;
@@ -118,7 +118,7 @@ void PdfViewer::wheelEvent(QWheelEvent* event)
 {
     if (event->modifiers() & Qt::ControlModifier)
     {
-        if (event->delta() >0)
+        if (event->angleDelta().y() >0)
             setScale(m_scale_factor + 0.05);
         else
             setScale(m_scale_factor - 0.05);
@@ -131,7 +131,7 @@ void PdfViewer::wheelEvent(QWheelEvent* event)
 
 void PdfViewer::mousePressEvent(QMouseEvent* event)
 {
-    QPointF pos = to_pdf_relative(event->pos());
+    QPointF pos = to_pdf_relative(event->position().toPoint());
 
     for (int i = 0 ; i < m_links.size() ; i++)
     {
@@ -153,7 +153,7 @@ void PdfViewer::mousePressEvent(QMouseEvent* event)
 
 void PdfViewer::mouseMoveEvent(QMouseEvent* event)
 {
-    QPointF pos = to_pdf_relative(event->pos());
+    QPointF pos = to_pdf_relative(event->position().toPoint());
 
     for (int i = 0 ; i < m_links.size() ; i++)
     {
@@ -170,7 +170,7 @@ void PdfViewer::mouseMoveEvent(QMouseEvent* event)
             QPainter qPainter(&m_image);
             qPainter.setBrush(Qt::NoBrush);
             qPainter.setPen(QPen(Qt::darkCyan, 2));
-            qPainter.drawRoundRect(to_img_absolute(link_bbox), 50, 50);
+            qPainter.drawRoundedRect(to_img_absolute(link_bbox), 50, 50, Qt::RelativeSize);
             qPainter.end();
             show();
             m_link_hovered = true;
@@ -299,12 +299,12 @@ void PdfViewer::init_links()
 
     for (int i = 0 ; i < m_doc->numPages() ; i++)
     {
-        QList<Poppler::Link*> all_links = m_doc->page(i)->links();
+        std::vector<std::unique_ptr<Poppler::Link>> all_links = m_doc->page(i)->links();
 
         // Check each link to determine whether or not we record it
-        for (int j = 0 ; j < all_links.size() ; j++)
+        for (size_t j = 0 ; j < all_links.size() ; j++)
         {
-            Poppler::Link* link = all_links.at(j);
+            Poppler::Link* link = all_links.at(j).get();
             ClickableNote lk(link, i);
 
             // Keep only non null area links

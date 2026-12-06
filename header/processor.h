@@ -2,7 +2,7 @@
 #define MUSICPROCESSOR_H
 
 #include <QString>
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QFile>
 #include <QTextStream>
 

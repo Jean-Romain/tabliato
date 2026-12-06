@@ -129,7 +129,7 @@
          QFont font = this->font();
          int size = font.pointSize();
 
-         if(event->delta() > 0)
+         if(event->angleDelta().y() > 0)
              size++;
          else
              size--;
@@ -159,7 +159,7 @@
          ++digits;
      }
 
-     int space = 3 + fontMetrics().width(QLatin1Char('9')) * digits;
+     int space = 3 + fontMetrics().horizontalAdvance(QLatin1Char('9')) * digits;
 
      return space;
  }
@@ -202,7 +202,7 @@
  void CodeEditor::lineNumberAreaPaintEvent(QPaintEvent *event)
  {
      QPainter painter(lineNumberArea);
-     painter.fillRect(event->rect(),  QColor(Qt::lightGray).light(115));
+     painter.fillRect(event->rect(),  QColor(Qt::lightGray).lighter(115));
 
 
      QTextBlock block = firstVisibleBlock();

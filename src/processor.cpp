@@ -61,7 +61,7 @@ void TabliatoProcessor::parseMusic()
     tabulature.replace("}", " } ");
     tabulature.replace("{", " { ");
     tabulature.replace("\"", " \" ");            // Protection des doubles quotes
-    tabulature.replace(QRegExp(" +"), " ");      // Replace multiple spaces by a single space
+    tabulature.replace(QRegularExpression(" +"), " ");      // Replace multiple spaces by a single space
 
     QStringList symbols = tabulature.split(" "); // Séparation du contenu à chaque espace pour analyser les éléments un par un
     symbols.append("\n");
@@ -203,8 +203,8 @@ void TabliatoProcessor::parseMusic()
                 parsed = insert_rhs_spanners(symbols[i]);
 
                 // /!\ create QString SyntaxAnalyser::getDuration(QString str)
-                if (extractDuration.indexIn(symbols[i]) >= 0)
-                    CURRENTDURATION = extractDuration.cap(1);
+                if (QRegularExpressionMatch match = extractDuration.match(symbols[i]); match.hasMatch())
+                    CURRENTDURATION = match.captured(1);
                 else
                 {
                     symbols[i].remove(0,1).size();
@@ -379,8 +379,7 @@ void TabliatoProcessor::parseMusic()
                 {
 
                     // /!\ pas claire, revoir le code.
-                    extractRankButton.indexIn(symbols[i+1]);
-                    if (isButton(symbols[i+1]) && extractRankButton.cap(0) != "")
+                    if (isButton(symbols[i+1]) && extractRankButton.match(symbols[i+1]).captured(0) != "")
                     {
                         throw std::logic_error("Symbol incorrect détecté après \\partial. Une durée est attendue.");
                      }
@@ -426,8 +425,8 @@ void TabliatoProcessor::parseMusic()
                     // parse the number of repetition after volta
                     tmp = symbols[i+2];
 
-                    QRegExp rexint("\\d");
-                    if (!rexint.exactMatch(tmp))
+                    QRegularExpression rexint(QRegularExpression::anchoredPattern("\\d"), QRegularExpression::UseUnicodePropertiesOption);
+                    if (!rexint.match(tmp).hasMatch())
                     {
                         throw std::logic_error("\\repeat volta doit être suivit d'un nombre entier.");
                     }
@@ -558,14 +557,14 @@ void TabliatoProcessor::parseMusic()
     m_timeline = timeline.timeline();
 
     m_tab->melody = parsedSymbolsMelody.join(" ");
-    m_tab->melody.replace(QRegExp(":"), "");
-    m_tab->melody.replace(QRegExp("\\doublegt"), ">>");
-    m_tab->melody.replace(QRegExp("\\doubleglt"), "<<");
+    m_tab->melody.replace(QRegularExpression(":"), "");
+    m_tab->melody.replace(QRegularExpression("\\doublegt"), ">>");
+    m_tab->melody.replace(QRegularExpression("\\doubleglt"), "<<");
 
     if (nbass == 0) return;
 
     m_tab->bass = parsedSymbolsBass.join(" ");
-    m_tab->bass.replace(QRegExp(":"), "");
+    m_tab->bass.replace(QRegularExpression(":"), "");
 }
 
 void TabliatoProcessor::parseLyric()
@@ -630,27 +629,27 @@ void TabliatoProcessor::generateLilypondCode()
 
     QString default_tagline = "\\markup{Édité avec \\underline \\with-url #\"https://jean-romain.github.io/tabliato/index.html\" \\line {\"Tabliato\"} et \\underline \\with-url #\"http://lilypond.org/web/\" \\line {\"Lilypond\"}}";
     if (m_tab->get("tagline") == "\\tabliato")
-        lilypondCode.replace(QRegExp("\"<tagline>\""), default_tagline);
+        lilypondCode.replace(QRegularExpression("\"<tagline>\""), default_tagline);
 
-    lilypondCode.replace(QRegExp("<ranks>"), QString::number(m_keyboard.ranks()));
-    lilypondCode.replace(QRegExp("<basses>"), m_tab->bass);
-    lilypondCode.replace(QRegExp("<tablature>"), m_tab->melody);
-    lilypondCode.replace(QRegExp("<title>"), m_tab->get("title"));
-    lilypondCode.replace(QRegExp("<subtitle>"), m_tab->get("subtitle"));
-    lilypondCode.replace(QRegExp("<composer>"), m_tab->get("composer"));
-    lilypondCode.replace(QRegExp("<poet>"), m_tab->get("poet"));
-    lilypondCode.replace(QRegExp("<tagline>"), m_tab->get("tagline"));
-    lilypondCode.replace(QRegExp("<instrument>"), m_tab->get("instrument"));
-    lilypondCode.replace(QRegExp("<tempo>"), m_tab->get("tempo"));
-    lilypondCode.replace(QRegExp("<time>"), m_tab->get("time"));
-    lilypondCode.replace(QRegExp("<key>"), m_tab->get("key"));
-    lilypondCode.replace(QRegExp("<system>"), cadb);
-    lilypondCode.replace(QRegExp("<fingerDisplay>"), fingerDisplay);
-    lilypondCode.replace(QRegExp("<bassDisplay>"), bassDisplay);
-    lilypondCode.replace(QRegExp("<firstVerse>"), m_tab->firstVerse);
-    lilypondCode.replace(QRegExp("<leftLyrics>"), m_tab->leftVerses);
-    lilypondCode.replace(QRegExp("<rightLyrics>"), m_tab->rightVerses);
-    lilypondCode.replace(QRegExp("<policesize>"), police_size);
+    lilypondCode.replace(QRegularExpression("<ranks>"), QString::number(m_keyboard.ranks()));
+    lilypondCode.replace(QRegularExpression("<basses>"), m_tab->bass);
+    lilypondCode.replace(QRegularExpression("<tablature>"), m_tab->melody);
+    lilypondCode.replace(QRegularExpression("<title>"), m_tab->get("title"));
+    lilypondCode.replace(QRegularExpression("<subtitle>"), m_tab->get("subtitle"));
+    lilypondCode.replace(QRegularExpression("<composer>"), m_tab->get("composer"));
+    lilypondCode.replace(QRegularExpression("<poet>"), m_tab->get("poet"));
+    lilypondCode.replace(QRegularExpression("<tagline>"), m_tab->get("tagline"));
+    lilypondCode.replace(QRegularExpression("<instrument>"), m_tab->get("instrument"));
+    lilypondCode.replace(QRegularExpression("<tempo>"), m_tab->get("tempo"));
+    lilypondCode.replace(QRegularExpression("<time>"), m_tab->get("time"));
+    lilypondCode.replace(QRegularExpression("<key>"), m_tab->get("key"));
+    lilypondCode.replace(QRegularExpression("<system>"), cadb);
+    lilypondCode.replace(QRegularExpression("<fingerDisplay>"), fingerDisplay);
+    lilypondCode.replace(QRegularExpression("<bassDisplay>"), bassDisplay);
+    lilypondCode.replace(QRegularExpression("<firstVerse>"), m_tab->firstVerse);
+    lilypondCode.replace(QRegularExpression("<leftLyrics>"), m_tab->leftVerses);
+    lilypondCode.replace(QRegularExpression("<rightLyrics>"), m_tab->rightVerses);
+    lilypondCode.replace(QRegularExpression("<policesize>"), police_size);
 
     m_tab->lilypond = lilypondCode;
 }

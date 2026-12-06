@@ -6,7 +6,7 @@
 #include <QtNetwork/QNetworkReply>
 #include <QTimer>
 
-#include "ui_versiondialog.h"
+#include "versiondialogui.h"
 
 class VersionDialog : public QDialog
 {

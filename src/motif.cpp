@@ -269,7 +269,7 @@ QStringList Motif::decompact_motif(QString str)
         pattern = str.split(" ");
         for (QString &sym : pattern)
         {
-            if (extractDuration.indexIn(sym) == -1)
+            if (!extractDuration.match(sym).hasMatch())
             {
               throw std::logic_error((QString("Impossible de mélanger des termes explicites avec durée et des termes implicite sans durée dans ") + str).toStdString());
             }

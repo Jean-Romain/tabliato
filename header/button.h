@@ -26,7 +26,7 @@ protected:
 public:
     static float get_duration_as_whole_note(QString str)
     {
-        bool dotted_note = str.at(str.size()-1) == ".";
+        bool dotted_note = str.at(str.size()-1) == QLatin1Char('.');
         if (dotted_note) str.resize(str.size()-1);
         float duration = 4/str.toFloat();
         duration = (dotted_note) ? duration * 1.5 : duration;

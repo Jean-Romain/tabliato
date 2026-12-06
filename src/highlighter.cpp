@@ -41,7 +41,7 @@ Highlighter::Highlighter(QTextDocument *parent) : QSyntaxHighlighter(parent)
     tagFormat.setForeground(QColor(0, 0, 180));
 
     // Pattern de reconnaissance des crochets
-    rule.pattern = QRegExp("[\\[{}\\]]");
+    rule.pattern = QRegularExpression("[\\[{}\\]]");
     rule.format = bracketFormat;
     highlightingRules.append(rule);
 
@@ -53,7 +53,7 @@ Highlighter::Highlighter(QTextDocument *parent) : QSyntaxHighlighter(parent)
                  << "\\\\partial ([0-9]{1,2}\\.? )"; // matches for anacrouse
     foreach (const QString &pattern, timePatterns)
     {
-        rule.pattern = QRegExp(pattern);
+        rule.pattern = QRegularExpression(pattern);
         rule.format = timeFormat;
         highlightingRules.append(rule);
     }
@@ -63,7 +63,7 @@ Highlighter::Highlighter(QTextDocument *parent) : QSyntaxHighlighter(parent)
     bassPatterns << "([ABCDEFG]{1}[m]?\\d?\\d?)";
     foreach (const QString &pattern, bassPatterns)
     {
-        rule.pattern = QRegExp(pattern);
+        rule.pattern = QRegularExpression(pattern);
         rule.format = bassFormat;
         highlightingRules.append(rule);
     }
@@ -73,13 +73,13 @@ Highlighter::Highlighter(QTextDocument *parent) : QSyntaxHighlighter(parent)
     chordPatterns << "([abcdefg]{1}[m]?\\d?\\d?)";
     foreach (const QString &pattern, chordPatterns)
     {
-        rule.pattern = QRegExp(pattern);
+        rule.pattern = QRegularExpression(pattern);
         rule.format = chordFormat;
         highlightingRules.append(rule);
     }
 
     // Pattern de reconnaissance des silences
-    rule.pattern = QRegExp("r\\d?\\d?");
+    rule.pattern = QRegularExpression("r\\d?\\d?");
     rule.format = restFormat;
     highlightingRules.append(rule);
 
@@ -91,23 +91,23 @@ Highlighter::Highlighter(QTextDocument *parent) : QSyntaxHighlighter(parent)
                     << "(Timing.[a-zA-Z]+ ?={1} ?.*)";  // matches Timing.beamExceptions = #'() | Timing.beatStructure=1,1,1
     foreach (const QString &pattern, keywordPatterns)
     {
-        rule.pattern = QRegExp(pattern);
+        rule.pattern = QRegularExpression(pattern);
         rule.format = keywordFormat;
         highlightingRules.append(rule);
     }
 
     // Pattern de reconnaissance des strings
-    rule.pattern = QRegExp("\"[^\"]*\"");
+    rule.pattern = QRegularExpression("\"[^\"]*\"");
     rule.format = stringFormat;
     highlightingRules.append(rule);
 
     // Pattern de reconnaissance des commentaires
-    rule.pattern = QRegExp("%[^\n]*");
+    rule.pattern = QRegularExpression("%[^\n]*");
     rule.format = commentFormat;
     highlightingRules.append(rule);
 
     // Pattern de reconnaissance des notations de doigté
-    rule.pattern = QRegExp("(\\\\|-)[1-5]+");
+    rule.pattern = QRegularExpression("(\\\\|-)[1-5]+");
     rule.format = fingeringFormat;
     highlightingRules.append(rule);
 
@@ -219,14 +219,12 @@ void Highlighter::highlightBlock(const QString &text)
 
         foreach (const HighlightingRule &rule, highlightingRules)
         {
-            QRegExp expression(rule.pattern);
-            int index = expression.indexIn(text);
+            QRegularExpressionMatchIterator it = rule.pattern.globalMatch(text);
 
-            while (index >= 0)
+            while (it.hasNext())
             {
-                int length = expression.matchedLength();
-                setFormat(index, length, rule.format);
-                index = expression.indexIn(text, index + length);
+                QRegularExpressionMatch match = it.next();
+                setFormat(match.capturedStart(), match.capturedLength(), rule.format);
             }
         }
     }

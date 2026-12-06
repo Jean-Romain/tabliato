@@ -6,6 +6,7 @@
 #include <QDesktopServices>
 #include <QVersionNumber>
 #include <QMessageBox>
+#include <QApplication>
 
 VersionDialog::VersionDialog(QWidget *parent):QDialog( parent)
 {

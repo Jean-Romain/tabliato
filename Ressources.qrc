@@ -106,5 +106,10 @@
         <file>ressources/exemples/Exemple - anacrouse.dtb</file>
         <file>ressources/exemples/Polka piquée.dtb</file>
     </qresource>
+    <qresource prefix="/style">
+        <file>ressources/style/tabliato.qss</file>
+        <file>ressources/style/chevron-down.svg</file>
+        <file>ressources/style/chevron-up.svg</file>
+    </qresource>
     <qresource prefix="/"/>
 </RCC>

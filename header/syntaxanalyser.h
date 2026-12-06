@@ -2,7 +2,7 @@
 #define SYNTAXANALYSER_H
 
 #include <QString>
-#include <QRegExp>
+#include <QRegularExpression>
 
 class SyntaxAnalyser
 {
@@ -41,32 +41,33 @@ class SyntaxAnalyser
         QString getDirection(QString str);
 
     protected:
-        QRegExp button_rgx;
-        QRegExp comment_rgx;
-        QRegExp direction_rgx;
-        QRegExp impliciteBass_rgx;
-        QRegExp expliciteBass_rgx;
-        QRegExp rest_rgx;
-        QRegExp pushed_rgx;
-        QRegExp command_rgx;
-        QRegExp fingering_rgx;
-        QRegExp closeChord_rgx;
-        QRegExp openChord_rgx;
-        QRegExp note_rgx;
-        QRegExp metric_rgx;
+        QRegularExpression button_rgx;
+        QRegularExpression comment_rgx;
+        QRegularExpression direction_rgx;
+        QRegularExpression impliciteBass_rgx;
+        QRegularExpression expliciteBass_rgx;
+        QRegularExpression rest_rgx;
+        QRegularExpression pushed_rgx;
+        QRegularExpression command_rgx;
+        QRegularExpression fingering_rgx;
+        QRegularExpression closeChord_rgx;
+        QRegularExpression openChord_rgx;
+        QRegularExpression note_rgx;
+        QRegularExpression metric_rgx;
 
-        QRegExp extractRankButton;
-        QRegExp extractRankNote;
-        QRegExp extractFinger;
-        QRegExp extractDuration;
-        QRegExp extractNumButton;
-        QRegExp extractNote;
-        QRegExp extractDirection;
-        QRegExp extractTie;
+        QRegularExpression extractRankButton;
+        QRegularExpression extractRankNote;
+        QRegularExpression extractFinger;
+        QRegularExpression extractDuration;
+        QRegularExpression extractNumButton;
+        QRegularExpression extractNote;
+        QRegularExpression extractDirection;
+        QRegularExpression extractTie;
 
-        QRegExp hasDirection_rgx;
+        QRegularExpression hasDirection_rgx;
 
-        bool genericTest(QRegExp rx, QString str);
+        bool genericTest(const QRegularExpression &rx, QString str);
+        void setPattern(QRegularExpression &rx, const QString &pattern, bool exact);
 
         enum EntityTypes {BUTTON,
                           BUTTONCHORD,

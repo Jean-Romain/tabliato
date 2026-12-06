@@ -16,7 +16,7 @@
 #endif
 
 #include "mainwindow.h"
-#include "ui_mainwindow.h"
+#include "mainwindowui.h"
 #include "versiondialog.h"
 #include "global.h"
 #include "highlighter.h"
@@ -28,6 +28,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
 
     highlighterTab = new Highlighter(ui->melodie_textarea->document());
     music = new QMediaPlayer(this);
+    music->setAudioOutput(new QAudioOutput(this));
     score_compiler = new QProcess(this);
     midi_converter = new QProcess(this);
     pdf = new PdfViewer();
@@ -103,7 +104,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     connect(ui->stop_pushButton, SIGNAL(clicked()), this, SLOT(stopMusic()));
     connect(music, SIGNAL(positionChanged(qint64)), this, SLOT(seekMusic(qint64)));
     connect(ui->time_slider, SIGNAL(sliderReleased()), this, SLOT(seekMusic()));
-    connect(music, SIGNAL(stateChanged(QMediaPlayer::State)), this, SLOT(updateMusic(QMediaPlayer::State)));
+    connect(music, SIGNAL(playbackStateChanged(QMediaPlayer::PlaybackState)), this, SLOT(updateMusic(QMediaPlayer::PlaybackState)));
 
     // ==== Music renderer ====
     connect(midi_converter,SIGNAL(finished(int)), this,SLOT(midi2audioFinished(int)));
@@ -282,8 +283,8 @@ void MainWindow::midi2audioFinished(int exit)
 
     ui->play_pushButton->setEnabled(true);
     QUrl audio = QUrl::fromLocalFile(OUTPUT + "/output" + AUDIOEXT);
-    music->setMedia(QMediaContent());
-    music->setMedia(audio);
+    music->setSource(QUrl());
+    music->setSource(audio);
     music->setPosition(0);
     terminal("Génération du rendu audio terminé");
 }
@@ -475,8 +476,8 @@ void MainWindow::open(QString filename)
         if (QFile(audio).exists())
         {
             terminal("Chargement de : " + audio);
-            music->setMedia(QMediaContent());
-            music->setMedia(QUrl::fromLocalFile(audio));
+            music->setSource(QUrl());
+            music->setSource(QUrl::fromLocalFile(audio));
         }
 
         try
@@ -600,7 +601,7 @@ void MainWindow::restoreCheckedDock()
 
 void MainWindow::playMusic()
 {
-    if (music->state() == QMediaPlayer::PlayingState)
+    if (music->playbackState() == QMediaPlayer::PlayingState)
     {
         music->pause();
         timer->stop();
@@ -616,7 +617,7 @@ void MainWindow::playMusic()
     }
 }
 
-void MainWindow::updateMusic(QMediaPlayer::State state)
+void MainWindow::updateMusic(QMediaPlayer::PlaybackState state)
 {
     if (state == QMediaPlayer::StoppedState)
     {
@@ -722,9 +723,9 @@ bool MainWindow::maybeSave()
         msgBox.setIcon(QMessageBox::Warning);
         msgBox.setStandardButtons(QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
         msgBox.setDefaultButton(QMessageBox::Save);
-        msgBox.setButtonText(QMessageBox::Save, "Sauvegarder");
-        msgBox.setButtonText(QMessageBox::Discard, "Supprimer");
-        msgBox.setButtonText(QMessageBox::Cancel, "Annuler");
+        msgBox.button(QMessageBox::Save)->setText("Sauvegarder");
+        msgBox.button(QMessageBox::Discard)->setText("Supprimer");
+        msgBox.button(QMessageBox::Cancel)->setText("Annuler");
         int ret = msgBox.exec();
 
         if (ret == QMessageBox::Save)
@@ -916,7 +917,7 @@ void MainWindow::initAccordionComboBox()
         }
 
         QTextStream stream(&file);
-        stream.setCodec("UTF-8");
+        stream.setEncoding(QStringConverter::Utf8);
 
         while (!stream.atEnd())
         {

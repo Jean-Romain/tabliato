@@ -21,20 +21,19 @@ void ButtonParser::set_rhs_note(QString str)
     m_direction = CURRENTDIRECTION;
 
     // extraction de la note a b c d e f g avec ses ' e.g a''
-    extractNote.indexIn(str);
-    m_note = extractNote.cap(1);
+    m_note = extractNote.match(str).captured(1);
 
     // extraction du rang sur le diato /1 e.g. a''/2 pour le rang 2
-    if (extractRankNote.indexIn(str) >= 0)
-        m_rank = extractRankNote.cap(1);
+    if (QRegularExpressionMatch match = extractRankNote.match(str); match.hasMatch())
+        m_rank = match.captured(1);
 
     // extraction de la durée de la note e.g. a'':4/2
-    if (extractDuration.indexIn(str) >= 0)
-        m_duration = extractDuration.cap(1);
+    if (QRegularExpressionMatch match = extractDuration.match(str); match.hasMatch())
+        m_duration = match.captured(1);
 
     // extraction de la direction ta'':4/2 (ne fonctionne pas)
-    if (extractDirection.indexIn(str) >= 0)
-        m_direction = extractDirection.cap(1).toLower();
+    if (QRegularExpressionMatch match = extractDirection.match(str); match.hasMatch())
+        m_direction = match.captured(1).toLower();
 
     // Trouve tous les boutons qui font cette note
     avaibleButton = kbd->get_buttons_from_note(m_note);
@@ -95,8 +94,8 @@ void ButtonParser::set_rhs_note(QString str)
             for (int i = 0 ; i < avaibleButton.size() ; i++)
             {
                 int srank = 1;
-                if (extractRankButton.indexIn(avaibleButton[i]) >= 0)
-                    srank = extractRankButton.cap(1).length()+1;
+                if (QRegularExpressionMatch match = extractRankButton.match(avaibleButton[i]); match.hasMatch())
+                    srank = match.captured(1).length()+1;
 
                 if (rank == srank)
                     pos = i;
@@ -110,8 +109,7 @@ void ButtonParser::set_rhs_note(QString str)
          }
      }
 
-    if (extractNumButton.indexIn(m_button) >= 0){}
-        m_button = extractNumButton.cap(1);
+    m_button = extractNumButton.match(m_button).captured(1);
 }
 
 void ButtonParser::set_rhs_button(QString str)
@@ -121,9 +119,9 @@ void ButtonParser::set_rhs_button(QString str)
     m_duration = CURRENTDURATION;
     m_direction = CURRENTDIRECTION;
 
-    if (extractDuration.indexIn(str) >= 0)
+    if (QRegularExpressionMatch match = extractDuration.match(str); match.hasMatch())
     {
-        m_duration = extractDuration.cap(1);
+        m_duration = match.captured(1);
 
         if (m_duration != "1"  && m_duration != "1."  &&
             m_duration != "2"  && m_duration != "2."  &&
@@ -134,20 +132,20 @@ void ButtonParser::set_rhs_button(QString str)
             throw std::logic_error(QString("La durée " + m_duration + " n'est pas une durée valide").toStdString());
     }
 
-    if (extractNumButton.indexIn(str) >= 0)
-        m_button = extractNumButton.cap(1);
+    if (QRegularExpressionMatch match = extractNumButton.match(str); match.hasMatch())
+        m_button = match.captured(1);
 
-    if (extractDirection.indexIn(str) >= 0)
-        m_direction = extractDirection.cap(1);
+    if (QRegularExpressionMatch match = extractDirection.match(str); match.hasMatch())
+        m_direction = match.captured(1);
 
-    if (extractFinger.indexIn(str) >= 0)
-        m_finger = extractFinger.cap(1);
+    if (QRegularExpressionMatch match = extractFinger.match(str); match.hasMatch())
+        m_finger = match.captured(1);
 
-    extractRankButton.indexIn(str);
+    QString rankMarks = extractRankButton.match(str).captured(0);
 
-    if (extractRankButton.cap(0) == "")
+    if (rankMarks == "")
         m_rank = "1";
-    else if(extractRankButton.cap(0) == "'")
+    else if(rankMarks == "'")
         m_rank = "2";
     else
         m_rank = "3";
@@ -159,9 +157,9 @@ void ButtonParser::set_lhs_button(QString str)
 {
     m_side = LHS;
 
-    if (extractDuration.indexIn(str) >= 0)
+    if (QRegularExpressionMatch match = extractDuration.match(str); match.hasMatch())
     {
-        m_duration = extractDuration.cap(1);
+        m_duration = match.captured(1);
         m_button = str.split(":")[0];
 
         m_note = kbd->get_note_from_button(m_button);
@@ -232,11 +230,11 @@ void MultiButtonParser::set_rhs_multibutton(QString str)
     QString duration = CURRENTDURATION;
     QString direction = CURRENTDIRECTION;
 
-    if (extractDuration.indexIn(str) >= 0)
-        duration = extractDuration.cap(1);
+    if (QRegularExpressionMatch match = extractDuration.match(str); match.hasMatch())
+        duration = match.captured(1);
 
-    if (extractDirection.indexIn(str) >= 0)
-        direction = extractDirection.cap(1);
+    if (QRegularExpressionMatch match = extractDirection.match(str); match.hasMatch())
+        direction = match.captured(1);
 
     str = str.split("<")[1]; // remove first character which is <
     str = str.split(">")[0]; // remove last character which is >
@@ -257,8 +255,8 @@ void MultiButtonParser::set_lhs_multibutton(QString str)
     // on trouve une durée dans ce bazarre après la fermeture
     QString duration = "";
 
-    if (extractDuration.indexIn(str) >= 0)
-        duration = extractDuration.cap(1);
+    if (QRegularExpressionMatch match = extractDuration.match(str); match.hasMatch())
+        duration = match.captured(1);
 
     str = str.split("<")[1]; // remove first character which is <
     str = str.split(">")[0]; // remove last character which is >

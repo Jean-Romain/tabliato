@@ -87,11 +87,11 @@ void Keyboard::read_keyboard_from_assemblage(QString name)
 
 void Keyboard::build_note_to_button_map()
 {
-    QMapIterator<QString, QString> it(m_map_button_to_note);
+    QMultiMapIterator<QString, QString> it(m_map_button_to_note);
     while (it.hasNext())
     {
         it.next();
-        m_map_note_to_buttons.insertMulti(it.value(), it.key());
+        m_map_note_to_buttons.insert(it.value(), it.key());
     }
 }
 
@@ -103,7 +103,7 @@ void Keyboard::set_number_of_ranks()
 
     int rank;
     SyntaxAnalyser sa;
-    QMapIterator<QString, QString> it(m_map_button_to_note);
+    QMultiMapIterator<QString, QString> it(m_map_button_to_note);
 
     while (it.hasNext())
     {

@@ -1,5 +1,4 @@
-﻿#include <QRegExp>
-#include <QDebug>
+﻿#include <QDebug>
 
 #include <stdexcept>
 

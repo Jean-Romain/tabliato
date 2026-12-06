@@ -7,31 +7,31 @@ SyntaxAnalyser::SyntaxAnalyser()
     QString brgx = "\\$?[ptPT]?(\\d{1,2}'{0,2}){1}(:\\d{0,2})?\\.?((\\\\|-)\\d)?~?";
     QString nrgx = "\\$?[ptPT]?[a-g]{1}(is|es)?(,|'){0,3}(/[123])?(:\\d{0,2}.?)?(/[123])?~?";
 
-    button_rgx.setPattern(brgx);                                        // matches a pressed button e.g. p4, p4', t5', p6:4, p6':4. t7':2~
-    comment_rgx.setPattern("%.*");                                      // matches a latex comment e.g. % blablabla
-    direction_rgx.setPattern("[ptPT]");                                 // matches a push/pull directive e.g. p, P, T
-    impliciteBass_rgx.setPattern("^[a-gA-G]{1}[mb#]?$");                // matches a left hand implicit pattern e.g. A, Am, G, Gb
-    expliciteBass_rgx.setPattern("[a-gA-G]{1}[mb#]?:?\\d{1,2}.?~?");    // matches a left hand explicit pattern e.g. A:4 g:4 g:4
-    rest_rgx.setPattern("r(:?\\d{1,2}\\.?)?");                          // matches a rest symbol e.g. r, r4 r:4, r:4.
-    pushed_rgx.setPattern("^([pP]).*$");                                // matches a p or P at the begining
-    command_rgx.setPattern("\\\\\\w+");                                 // matches \blabla
-    fingering_rgx.setPattern("(\\\\|-)\\d");
-    closeChord_rgx.setPattern(">(:\\d{1,2})?\\.?~?");                   // matches close chord e.g. >, >:2
-    openChord_rgx.setPattern("[ptPT]?<");
-    note_rgx.setPattern(nrgx);                                          // matches a to g gis ges bes cis ces a, b, c', d', d'', d'':2.
-    metric_rgx.setPattern("\\d{1,2}/\\d{1,2}");                         // matches 3/4, 2/2, 6/8
+    setPattern(button_rgx, brgx, true);                                        // matches a pressed button e.g. p4, p4', t5', p6:4, p6':4. t7':2~
+    setPattern(comment_rgx, "%.*", true);                                      // matches a latex comment e.g. % blablabla
+    setPattern(direction_rgx, "[ptPT]", true);                                 // matches a push/pull directive e.g. p, P, T
+    setPattern(impliciteBass_rgx, "^[a-gA-G]{1}[mb#]?$", true);                // matches a left hand implicit pattern e.g. A, Am, G, Gb
+    setPattern(expliciteBass_rgx, "[a-gA-G]{1}[mb#]?:?\\d{1,2}.?~?", true);    // matches a left hand explicit pattern e.g. A:4 g:4 g:4
+    setPattern(rest_rgx, "r(:?\\d{1,2}\\.?)?", true);                          // matches a rest symbol e.g. r, r4 r:4, r:4.
+    setPattern(pushed_rgx, "^([pP]).*$", true);                                // matches a p or P at the begining
+    setPattern(command_rgx, "\\\\\\w+", true);                                 // matches \blabla
+    setPattern(fingering_rgx, "(\\\\|-)\\d", true);
+    setPattern(closeChord_rgx, ">(:\\d{1,2})?\\.?~?", true);                   // matches close chord e.g. >, >:2
+    setPattern(openChord_rgx, "[ptPT]?<", true);
+    setPattern(note_rgx, nrgx, true);                                          // matches a to g gis ges bes cis ces a, b, c', d', d'', d'':2.
+    setPattern(metric_rgx, "\\d{1,2}/\\d{1,2}", true);                         // matches 3/4, 2/2, 6/8
 
-    extractRankNote.setPattern("/(\\d)");
-    extractRankButton.setPattern("('+)");
-    extractFinger.setPattern("((\\\\|-)\\d)");
-    extractDuration.setPattern(":(\\d{1,2}\\.?)");
-    extractNumButton.setPattern("[ptPT]?(\\d{1,2}'{0,2})");
-    extractNote.setPattern("([a-g]{1}(is|es)?(,|'){0,3})");
-    extractDirection.setPattern("^([ptPT])");
-    extractTie.setPattern("(~)");
+    setPattern(extractRankNote, "/(\\d)", false);
+    setPattern(extractRankButton, "('+)", false);
+    setPattern(extractFinger, "((\\\\|-)\\d)", false);
+    setPattern(extractDuration, ":(\\d{1,2}\\.?)", false);
+    setPattern(extractNumButton, "[ptPT]?(\\d{1,2}'{0,2})", false);
+    setPattern(extractNote, "([a-g]{1}(is|es)?(,|'){0,3})", false);
+    setPattern(extractDirection, "^([ptPT])", false);
+    setPattern(extractTie, "(~)", false);
 
-    hasDirection_rgx.setPattern("^[ptPT].*$");
-    //isChord_rgx.setPattern("(^[ptPT]?(\\d{1,2}'?,){1,2}(\\d{1,2}'?){1}(:\\d)?\\.?)");
+    setPattern(hasDirection_rgx, "^[ptPT].*$", true);
+    //setPattern(isChord_rgx, "(^[ptPT]?(\\d{1,2}'?,){1,2}(\\d{1,2}'?){1}(:\\d)?\\.?)", true);
 }
 
 /* IS */
@@ -172,11 +172,11 @@ QString SyntaxAnalyser::getDirection(QString str)
 int SyntaxAnalyser::getRank(QString str)
 {
     int rank;
-    extractRankButton.indexIn(str);
+    QString rankMarks = extractRankButton.match(str).captured(0);
 
-    if (extractRankButton.cap(0) == "")
+    if (rankMarks == "")
         rank = 1;
-    else if(extractRankButton.cap(0) == "'")
+    else if(rankMarks == "'")
         rank = 2;
     else
         rank = 3;
@@ -185,8 +185,16 @@ int SyntaxAnalyser::getRank(QString str)
 }
 
 
-bool SyntaxAnalyser::genericTest(QRegExp rx, QString str)
+bool SyntaxAnalyser::genericTest(const QRegularExpression &rx, QString str)
 {
-    return rx.exactMatch(str);
+    return rx.match(str).hasMatch();
+}
+
+// QRegExp semantics, which the parser was written for: '.' also matches a newline (a symbol can contain one) and
+// \d, \w are Unicode-aware. 'exact': the whole string must match (QRegExp::exactMatch).
+void SyntaxAnalyser::setPattern(QRegularExpression &rx, const QString &pattern, bool exact)
+{
+    rx.setPattern(exact ? QRegularExpression::anchoredPattern(pattern) : pattern);
+    rx.setPatternOptions(QRegularExpression::DotMatchesEverythingOption | QRegularExpression::UseUnicodePropertiesOption);
 }
 

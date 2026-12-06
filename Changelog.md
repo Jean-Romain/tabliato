@@ -1,3 +1,9 @@
+tabliato (1.4.0) stable; urgency=medium
+
+  * Change: passage à Qt 6 (Qt 6.2 minimum).
+  * Fix: bug avec des accords B bemol
+  * Fix: symbol bemol
+
 tabliato (1.3.8) stable; urgency=medium
 
   * Fix: crash de l'application avec des fichiers clavier utilisateur invalides

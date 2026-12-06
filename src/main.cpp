@@ -6,7 +6,9 @@
 #include <QStyleFactory>
 #include <QStandardPaths>
 #include <QMessageBox>
+#include <QAbstractButton>
 #include <QDesktopServices>
+#include <QFile>
 
 #include "global.h"
 #include "mainwindow.h"
@@ -138,6 +140,10 @@ int main(int argc, char *argv[])
         guiApp->setStyle(QStyleFactory::create("Fusion"));
         guiApp->setPalette(lightPalette);
 
+        QFile styleSheet(":/style/ressources/style/tabliato.qss");
+        if (styleSheet.open(QIODevice::ReadOnly | QIODevice::Text))
+            guiApp->setStyleSheet(QString::fromUtf8(styleSheet.readAll()));
+
         // Check if a new version is available before to start the program
         try
         {
@@ -154,9 +160,9 @@ int main(int argc, char *argv[])
             msgBox.setIcon(QMessageBox::Question);
             msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No | QMessageBox::Ignore);
             msgBox.setDefaultButton(QMessageBox::Yes);
-            msgBox.setButtonText(QMessageBox::Yes, "Oui");
-            msgBox.setButtonText(QMessageBox::No, "Non");
-            msgBox.setButtonText(QMessageBox::Ignore, "Plus tard");
+            msgBox.button(QMessageBox::Yes)->setText("Oui");
+            msgBox.button(QMessageBox::No)->setText("Non");
+            msgBox.button(QMessageBox::Ignore)->setText("Plus tard");
 
             if (new_version > current_version)
             {

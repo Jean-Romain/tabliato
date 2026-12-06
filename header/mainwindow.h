@@ -6,6 +6,7 @@
 #include <QProcess>
 #include <QFont>
 #include <QMediaPlayer>
+#include <QAudioOutput>
 
 #include "timeline.h"
 #include "file.h"
@@ -62,7 +63,7 @@ class MainWindow : public QMainWindow
         void stopMusic();
         void seekMusic(qint64 time);
         void seekMusic();
-        void updateMusic(QMediaPlayer::State);
+        void updateMusic(QMediaPlayer::PlaybackState);
 
         void updateRythmComboBx();
 

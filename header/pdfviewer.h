@@ -41,7 +41,7 @@
 
 #include <QLabel>
 #include <QRectF>
-#include <poppler-qt5.h>
+#include <poppler-qt6.h>
 
 class ClickableNote
 {

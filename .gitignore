@@ -73,7 +73,7 @@ Thumbs.db
 
 Tabliato
 tabliato
-windows/
+/windows/
 release/
 debug/
 poppler/bin/
@@ -89,3 +89,10 @@ debian/tabliato/
 public-binaries/
 docs/tablatures/*/*.ly
 docs/tablatures/*/*.midi
+
+# CMake builds and packages (bin/linux/build-deb.sh, bin/windows/build-installer.ps1)
+build/
+build-*/
+CMakeLists.txt.user*
+bin/linux/*.deb
+bin/windows/*.exe

@@ -1,0 +1,31 @@
+#include <windows.h>
+
+IDI_ICON1 ICON "@TABLIATO_ICON@"
+
+VS_VERSION_INFO VERSIONINFO
+    FILEVERSION     @TABLIATO_VERSION_COMMAS@
+    PRODUCTVERSION  @TABLIATO_VERSION_COMMAS@
+    FILEFLAGSMASK   0x3fL
+    FILEFLAGS       0x0L
+    FILEOS          VOS_NT_WINDOWS32
+    FILETYPE        VFT_APP
+    FILESUBTYPE     0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040C04B0"
+        BEGIN
+            VALUE "CompanyName",      "tabliato\0"
+            VALUE "FileDescription",  "Tabliato - tablatures pour accordeon diatonique\0"
+            VALUE "FileVersion",      "@PROJECT_VERSION@\0"
+            VALUE "LegalCopyright",   "GPL-3\0"
+            VALUE "OriginalFilename", "tabliato.exe\0"
+            VALUE "ProductName",      "tabliato\0"
+            VALUE "ProductVersion",   "@PROJECT_VERSION@\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x040C, 1200
+    END
+END

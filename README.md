@@ -10,17 +10,25 @@ Les informations suivantes ne sont intéressantes que pour les développeurs log
 
 ### Linux
 
+Qt 6.2 ou plus récent (celui de la distribution) et CMake. Ubuntu 22.04 / Mint 21 ne fournissent pas poppler-qt6 : il est compilé une fois, en statique, par `bin/linux/build-poppler.sh`.
+
 ```
-sudo apt-get install qtbase5-dev lilypond timidity timidity-interfaces-extra freepats libpoppler-qt5-dev qtmultimedia5-dev
-qmake
-make
+sudo apt install build-essential cmake ninja-build pkg-config curl qt6-base-dev qt6-multimedia-dev libqt6svg6 libfreetype-dev libfontconfig-dev libjpeg-dev libpng-dev zlib1g-dev lilypond timidity timidity-interfaces-extra freepats
+bin/linux/build-poppler.sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
 ```
+
+Sur une distribution qui fournit `libpoppler-qt6-dev` (Ubuntu 24.04, Debian 12), l'étape `build-poppler.sh` est inutile.
+
+Paquet `.deb` : `bin/linux/build-deb.sh` produit `bin/linux/tabliato_<version>_amd64.deb`, qui dépend du Qt de la distribution (aucune bibliothèque Qt n'est livrée).
 
 ### Windows
 
-Ce dépot git ne contient pas les `.dll` nécessaires au fonctionnment du logiciel. De plus le logiciel `timidity++` est inclu dans le `.exe` téléchargeable sur le site mais ne se trouve pas dans le dépôt git. Si vous souhaitez vraiment compiler pour Windows le mieux est d'ouvrir une [issue](https://github.com/Jean-Romain/tabliato/issues) pour obtenir de l'aide.
-- Installer `Qt5` avec `OpenSSL` ([help](https://stackoverflow.com/questions/71636426/qnetworkaccessmanager-does-not-work-on-windows-with-https)) en **32 bits** en utilisant `Qt maintenance tool`.
-- Télécharger [Timidity++ pour Windows](https://sourceforge.net/projects/timidity/files/TiMidity%2B%2B/TiMidity%2B%2B-git-hourly/w32/)
-- Utiliser [windeployqt](https://doc.qt.io/qt-6/windows-deployment.html) pour trouver les DLL
-- Copier les DLL de [poppler](https://sourceforge.net/projects/poppler-qt5-mingw32/files/Poppler%200.32.0/)
-- Compiler le project avec `mingw32`. Le projet doit être compilé en 32 bits car impossible de trouver des dll poppler en 64 bits.
+Avec [MSYS2](https://www.msys2.org) (UCRT64, qui fournit Qt 6 et poppler-qt6) et [Inno Setup 6](https://jrsoftware.org/isinfo.php). TiMidity++ pour Windows doit se trouver dans `windows\TiMidity++` (il n'est pas dans le dépôt).
+
+```
+powershell -ExecutionPolicy Bypass -File bin\windows\build-installer.ps1 -InstallDeps
+```
+
+produit l'installateur `bin\windows\tabliato-<version>.exe` (ou double-cliquer `bin\windows\build-installer.bat`).

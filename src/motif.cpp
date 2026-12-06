@@ -168,9 +168,13 @@ QStringList Motif::decompact_motif(QString str)
                 QString duration = (elems.size() > 1) ? elems[1] : "";
                 QString letter = elems[0];
                 if (letter == "B")
+                {
                     elem = str.replace(0, 1, str[0].toUpper()) + ":" + duration;
+                }
                 else if (letter == "a")
+                {
                     elem = str.toLower() + ":" + duration;
+                }
             }
         }
      }
@@ -196,9 +200,15 @@ QStringList Motif::decompact_motif(QString str)
                 QString letter = elems[0];
 
                 if (letter == "B")
-                    pattern[i] = list[j].toUpper() + ":" + duration;
+                {
+                    list[j][0] = list[j].at(0).toUpper();
+                    pattern[i] = list[j] + ":" + duration;
+                }
                 else if (letter == "a")
-                    pattern[i] = list[j].toLower() + ":" + duration;
+                {
+                    list[j][0] = list[j].at(0).toLower();
+                    pattern[i] = list[j] + ":" + duration;
+                }
 
                 j++;
             }
@@ -236,9 +246,15 @@ QStringList Motif::decompact_motif(QString str)
                     j++;
 
                 if (letter == "B")
-                    pattern[i] = list[j].toUpper() + ":" + duration;
+                {
+                    list[j][0] = list[j].at(0).toUpper();
+                    pattern[i] = list[j] + ":" + duration;
+                }
                 else if (letter == "a")
-                    pattern[i] = list[j].toLower() + ":" + duration;
+                {
+                    list[j][0] = list[j].at(0).toLower();
+                    pattern[i] = list[j] + ":" + duration;
+                }
             }
             else
             {

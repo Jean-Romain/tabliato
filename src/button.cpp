@@ -163,6 +163,7 @@ void ButtonParser::set_lhs_button(QString str)
     {
         m_duration = extractDuration.cap(1);
         m_button = str.split(":")[0];
+
         m_note = kbd->get_note_from_button(m_button);
 
         if (m_duration != "1"  && m_duration != "1."  &&
@@ -200,7 +201,9 @@ QString ButtonParser::print(bool markup)
         QString openSpanner;
         QString closeSpanner;
 
-        return m_note + m_duration + "^\"" + m_button + "\"";
+        QString markup = m_button;
+        if (markup.size() > 1 && markup[1] == 'b') markup[1] = QChar(u'\u266D');
+        return m_note + m_duration + "^\"" + markup + "\"";
     }
 }
 

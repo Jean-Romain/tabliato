@@ -9,13 +9,13 @@ set(CMAKE_AUTORCC ON)
 
 # Qt 6.2 is the oldest Qt 6 shipped by the distributions Tabliato targets (Ubuntu 22.04, Linux Mint 21):
 # do not use an API newer than 6.2.
-find_package(Qt6 6.2 REQUIRED COMPONENTS Core Gui Widgets Xml Network Multimedia)
+find_package(Qt6 6.2 REQUIRED COMPONENTS Core Gui Widgets Xml Network Multimedia Svg)
 
 # ── Poppler (Qt 6 frontend) ──────────────────────────────────────────────────────
 # Either the distribution's poppler-qt6 (Ubuntu 24.04, Debian 12, MSYS2...), or the static one built by
 # bin/linux/build-poppler.sh for distributions that do not package it: -DPOPPLER_QT6_PREFIX=build-deps/poppler-qt6.
 set(POPPLER_QT6_PREFIX "" CACHE PATH "Prefix of a poppler-qt6 built by bin/linux/build-poppler.sh (empty: the system one)")
-if(NOT POPPLER_QT6_PREFIX AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/build-deps/poppler-qt6/lib/libpoppler-qt6.a")
+if(NOT WIN32 AND NOT POPPLER_QT6_PREFIX AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/build-deps/poppler-qt6/lib/libpoppler-qt6.a")
     set(POPPLER_QT6_PREFIX "${CMAKE_CURRENT_SOURCE_DIR}/build-deps/poppler-qt6" CACHE PATH "" FORCE)
 endif()
 
@@ -51,7 +51,7 @@ add_executable(tabliato ${TABLIATO_SOURCES} ${TABLIATO_HEADERS} Ressources.qrc)
 target_include_directories(tabliato PRIVATE header)
 target_compile_definitions(tabliato PRIVATE APP_VERSION="${PROJECT_VERSION}")
 target_link_libraries(tabliato PRIVATE
-    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Xml Qt6::Network Qt6::Multimedia
+    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Xml Qt6::Network Qt6::Multimedia Qt6::Svg
     poppler_qt6)
 
 if(WIN32)

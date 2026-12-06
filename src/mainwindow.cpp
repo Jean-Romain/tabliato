@@ -860,7 +860,7 @@ void MainWindow::readSettings()
         this->setWindowTitle("Tabliato - Sans titre");
 
         File::mkdir(OUTPUT);
-        open(":/examples/ressources/exemples/Polka piquée.dtb");
+        open(":/examples/ressources/exemples/Polka_piquee.dtb");
         currentOpenedFile = "";
         terminal("Premiere utilisation de tabliato");
     }

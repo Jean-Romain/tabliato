@@ -60,12 +60,20 @@ install(CODE "
         DIRECTORIES \"${msys_bin}\"
         RESOLVED_DEPENDENCIES_VAR deps
         UNRESOLVED_DEPENDENCIES_VAR unresolved
+        CONFLICTING_DEPENDENCIES_PREFIX conflicting
         PRE_EXCLUDE_REGEXES \"^api-ms-\" \"^ext-ms-\"
         POST_EXCLUDE_REGEXES \"[Ww][Ii][Nn][Dd][Oo][Ww][Ss].[Ss][Yy][Ss]\")  # C:/Windows/System32, SysWOW64
     foreach(dll IN LISTS deps)
         get_filename_component(name \"\${dll}\" NAME)
         if(NOT EXISTS \"\${app}/\${name}\")
             file(INSTALL \"\${dll}\" DESTINATION \"\${app}\")
+        endif()
+    endforeach()
+    # The same DLL found in two places (windeployqt already put the Qt DLLs next to tabliato.exe, the MSYS2 prefix has
+    # them too): not an error. Whatever is still missing from the package is taken from the MSYS2 prefix.
+    foreach(name IN LISTS conflicting_FILENAMES)
+        if(NOT EXISTS \"\${app}/\${name}\" AND EXISTS \"${msys_bin}/\${name}\")
+            file(INSTALL \"${msys_bin}/\${name}\" DESTINATION \"\${app}\")
         endif()
     endforeach()
     if(unresolved)

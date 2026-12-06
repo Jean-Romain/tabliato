@@ -124,7 +124,7 @@
         <file>ressources/exemples/Exemple - basique.dtb</file>
         <file>ressources/exemples/Exemple - boutons ou notes.dtb</file>
         <file>ressources/exemples/Exemple - anacrouse.dtb</file>
-        <file>ressources/exemples/Polka piquée.dtb</file>
+        <file>ressources/exemples/Polka_piquee.dtb</file>
     </qresource>
     <qresource prefix="/style">
         <file>ressources/style/tabliato.qss</file>

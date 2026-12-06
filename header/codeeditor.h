@@ -74,6 +74,7 @@
  private:
      QWidget *lineNumberArea;
      QString keyword_tooltip(QString);
+     QString button_tooltip(QString str);
  };
 
 

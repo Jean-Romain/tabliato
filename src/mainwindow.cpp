@@ -596,7 +596,7 @@ void MainWindow::restoreCheckedDock()
     if(!ui->formDock->isHidden())
         ui->actionDisplayInformations->setChecked(true);
     if(!ui->insertTextDock->isHidden())
-        ui->actionDisplayInsertFast->setChecked(false);
+        ui->actionDisplayInsertFast->setChecked(true);
 }
 
 void MainWindow::playMusic()
@@ -605,14 +605,14 @@ void MainWindow::playMusic()
     {
         music->pause();
         timer->stop();
-        QIcon play(ICON + "/play.svg");
+        QIcon play(ICON + "/ui/play.svg");
         ui->play_pushButton->setIcon(play);
     }
     else
     {
         music->play();
         timer->start(50);
-        QIcon pause(ICON + "/pause.svg");
+        QIcon pause(ICON + "/ui/pause.svg");
         ui->play_pushButton->setIcon(pause);
     }
 }
@@ -623,7 +623,7 @@ void MainWindow::updateMusic(QMediaPlayer::PlaybackState state)
     {
         seekMusic(0);
         timer->stop();
-        QIcon play(ICON + "/play.svg");
+        QIcon play(ICON + "/ui/play.svg");
         ui->play_pushButton->setIcon(play);
     }
 }
@@ -632,7 +632,7 @@ void MainWindow::stopMusic()
 {
     music->stop();
     timer->stop();
-    QIcon play(ICON + "/play.svg");
+    QIcon play(ICON + "/ui/play.svg");
     ui->play_pushButton->setIcon(play);
 }
 
@@ -841,7 +841,7 @@ void MainWindow::readSettings()
         ui->actionDisplayPlayer->setChecked(true);
         ui->actionDisplayPreview->setChecked(true);
         ui->actionDisplayInformations->setChecked(true);
-        ui->actionDisplayInsertFast->setChecked(false);
+        ui->actionDisplayInsertFast->setChecked(true);
         displayDocks();
 
         ui->tempo_spinBox->setValue(130);
@@ -853,7 +853,6 @@ void MainWindow::readSettings()
 
         tabifyDockWidget(ui->previewDock, ui->consoleDock);
         ui->previewDock->raise();
-        ui->insertTextDock->close();
 
         documentIsSaved = true;
         currentOpenedFile = "";

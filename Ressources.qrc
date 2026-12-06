@@ -67,6 +67,26 @@
         <file>ressources/icons/go-bottom.svg</file>
         <file>ressources/icons/go-next.svg</file>
         <file>ressources/icons/go-previous.svg</file>
+        <file>ressources/icons/ui/book.svg</file>
+        <file>ressources/icons/ui/engrave.svg</file>
+        <file>ressources/icons/ui/fit.svg</file>
+        <file>ressources/icons/ui/help.svg</file>
+        <file>ressources/icons/ui/logo.svg</file>
+        <file>ressources/icons/ui/more.svg</file>
+        <file>ressources/icons/ui/new.svg</file>
+        <file>ressources/icons/ui/next.svg</file>
+        <file>ressources/icons/ui/open.svg</file>
+        <file>ressources/icons/ui/pause.svg</file>
+        <file>ressources/icons/ui/play.svg</file>
+        <file>ressources/icons/ui/previous.svg</file>
+        <file>ressources/icons/ui/redo.svg</file>
+        <file>ressources/icons/ui/save.svg</file>
+        <file>ressources/icons/ui/stop.svg</file>
+        <file>ressources/icons/ui/switch-off.svg</file>
+        <file>ressources/icons/ui/switch-on.svg</file>
+        <file>ressources/icons/ui/undo.svg</file>
+        <file>ressources/icons/ui/zoom-in.svg</file>
+        <file>ressources/icons/ui/zoom-out.svg</file>
     </qresource>
     <qresource prefix="/templates">
         <file>ressources/templates/tabliato.ly</file>

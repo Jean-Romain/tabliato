@@ -40,6 +40,7 @@
 
 #include <QtGui>
 #include <QToolTip>
+#include <QRegularExpression>
 #include "codeeditor.h"
 
 
@@ -159,7 +160,7 @@
          ++digits;
      }
 
-     int space = 3 + fontMetrics().horizontalAdvance(QLatin1Char('9')) * digits;
+     int space = 26 + fontMetrics().horizontalAdvance(QLatin1Char('9')) * digits;   // 14 px left, 12 px right of the numbers
 
      return space;
  }
@@ -187,7 +188,7 @@
      if (!isReadOnly()) {
          QTextEdit::ExtraSelection selection;
 
-         QColor lineColor = QColor(Qt::yellow).lighter(180);
+         QColor lineColor = QColor("#eef3fd");
 
          selection.format.setBackground(lineColor);
          selection.format.setProperty(QTextFormat::FullWidthSelection, true);
@@ -202,7 +203,8 @@
  void CodeEditor::lineNumberAreaPaintEvent(QPaintEvent *event)
  {
      QPainter painter(lineNumberArea);
-     painter.fillRect(event->rect(),  QColor(Qt::lightGray).lighter(115));
+     painter.fillRect(event->rect(), Qt::white);
+     const int currentBlock = textCursor().blockNumber();
 
 
      QTextBlock block = firstVisibleBlock();
@@ -215,8 +217,8 @@
          if (block.isVisible() && bottom >= event->rect().top())
          {
              QString number = QString::number(blockNumber + 1);
-             painter.setPen(Qt::black);
-             painter.drawText(0, top, lineNumberArea->width(), fontMetrics().height(), Qt::AlignRight, number);
+             painter.setPen(blockNumber == currentBlock ? QColor("#1d232c") : QColor("#9aa3af"));
+             painter.drawText(0, top, lineNumberArea->width() - 12, fontMetrics().height(), Qt::AlignRight, number);
          }
 
          block = block.next();
@@ -256,9 +258,35 @@ QString CodeEditor::keyword_tooltip(QString str)
     int idx = keywords.indexOf(str);
 
     if (idx == -1)
-        return ""; //str;
+        return button_tooltip(str);
     else
         return tooltips[idx];
+}
+
+// Help on a right hand button, e.g. t6:4 or p3'
+QString CodeEditor::button_tooltip(QString str)
+{
+    static const QRegularExpression rx("^([pPtT]?)<?(\\d{1,2})('{0,2})>?(?::(\\d+)(\\.?))?$");
+    QRegularExpressionMatch m = rx.match(str);
+
+    if (!m.hasMatch())
+        return "";
+
+    static const QMap<QString, QString> durations = {{"1", "ronde"}, {"2", "blanche"}, {"4", "noire"}, {"8", "croche"},
+                                                     {"16", "double croche"}, {"32", "triple croche"}, {"64", "quadruple croche"}};
+
+    QString direction = m.captured(1).toLower();
+    QStringList parts;
+    parts << "bouton " + m.captured(2) << "rang " + QString::number(m.captured(3).size() + 1);
+    if (direction == "t") parts << "tiré";
+    if (direction == "p") parts << "poussé";
+    if (!m.captured(4).isEmpty() && durations.contains(m.captured(4)))
+        parts << durations[m.captured(4)] + (m.captured(5).isEmpty() ? "" : " pointée");
+
+    QString help = "<b>" + str.toHtmlEscaped() + "</b> — " + parts.join(", ");
+    help += "<br><span style='color:#cfd6e1'>t tiré · p poussé · :4 durée. Le sens et la durée restent valables "
+            "jusqu'à la prochaine indication.</span>";
+    return help;
 }
 
 

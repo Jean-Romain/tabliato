@@ -3,7 +3,11 @@
 
 // Widgets of the main window, built in code (mainwindowui.cpp). It replaces the Qt Designer form: the members keep the
 // names of the former ui/mainwindow.ui, so MainWindow uses them unchanged (ui->...). The object names of the docks and
-// of the tool bar must not change: QMainWindow::saveState() / restoreState() find them by name.
+// of the tool bars must not change: QMainWindow::saveState() / restoreState() find them by name.
+//
+// Layout: tool bar on top; on the left a dock with two tabs, "Partition" (the score information) and "Clavier" (the
+// accordion keyboard, following the editor's cursor); in the middle the quick insertion bar and the editors; on the
+// right the preview (tabbed with the console); at the bottom the player bar.
 
 #include <QAction>
 #include <QCheckBox>
@@ -22,9 +26,11 @@
 #include <QSlider>
 #include <QSpinBox>
 #include <QToolBar>
-#include <QToolBox>
+#include <QTabWidget>
+#include <QToolButton>
 
 #include "codeeditor.h"
+#include "keyboardview.h"
 
 namespace Ui {
 
@@ -56,15 +62,21 @@ public:
 
     // ── Central widget: the editors ──────────────────────────────────────────────
     QWidget *centralwidget;
-    QToolBox *toolBox_2;
+    QTabWidget *toolBox_2;              // Tablature / Paroles
     CodeEditor *melodie_textarea;
     QPlainTextEdit *lyrics_textarea;
 
     QMenuBar *menubar;
+
+    // Status line under the editor
+    QLabel *compileDot, *compileStatus, *cursorStatus;
+    QPushButton *consoleButton;
     QToolBar *toolBar;
 
     // ── Dock: score information ──────────────────────────────────────────────────
     QDockWidget *formDock;
+    QTabWidget *formTabs;               // Partition / Clavier
+    KeyboardView *keyboardView;
     QLineEdit *title_LineEdit;
     QComboBox *time_combobox;
     QComboBox *key_combobox;
@@ -84,8 +96,8 @@ public:
     QSlider *pdfZoomSlider;
     QPushButton *previousPagePushButton, *nextPagePushButton;
 
-    // ── Dock: player ─────────────────────────────────────────────────────────────
-    QDockWidget *playerDock;
+    // ── Player: tool bar at the bottom (object name kept from the former dock) ───
+    QToolBar *playerDock;
     QPushButton *play_pushButton, *stop_pushButton;
     QSlider *time_slider;
     QLabel *time_label;
@@ -96,8 +108,8 @@ public:
     QDockWidget *consoleDock;
     QPlainTextEdit *console;
 
-    // ── Dock: quick insertion ────────────────────────────────────────────────────
-    QDockWidget *insertTextDock;
+    // ── Quick insertion: bar above the editor (name kept from the former dock) ────
+    QWidget *insertTextDock;
     QPushButton *rest1, *rest2, *rest4, *rest8, *rest16, *rest32, *rest64, *rest128;
     QPushButton *beginbar, *endbar, *beginrepaeat, *endrepeat, *tie, *slurs;
 
@@ -111,6 +123,8 @@ private:
     void createPlayerDock(QMainWindow *window);
     void createConsoleDock(QMainWindow *window);
     void createInsertDock(QMainWindow *window);
+    QWidget *createPartitionPage();
+    QWidget *createKeyboardPage();
 };
 
 } // namespace Ui

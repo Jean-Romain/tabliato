@@ -1,6 +1,8 @@
 tabliato (1.4.0) stable; urgency=medium
 
-  * Change: passage à Qt 6 (Qt 6.2 minimum).
+  * New: rendu visuel du clavier et boutons cliquables pour insérer des notes
+  * Change: interface graphique plus moderne
+  * Change: passage à Qt 6 (Qt 6.2 minimum)
   * Fix: bug avec des accords B bemol
   * Fix: symbol bemol
 

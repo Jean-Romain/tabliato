@@ -56,12 +56,15 @@ public:
     void add_alternative();
     void set_repetition(int);
     void set_speed_factor(QString fraction);
+    void push_repeat(int rep);
+    void pop_repeat();
     Timeline timeline();
 
 private:
     bool m_end_signal;
     QString m_tempo;
     QVector<Timeline> timelines;
+    QVector<Timeline> m_repeat_stack;
 };
 
 QDebug operator<<(QDebug stream, const TimeUnit &tu);

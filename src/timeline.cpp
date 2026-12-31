@@ -69,7 +69,6 @@ void Timeline::append(QString duration, int pos)
 
 void Timeline::append(Timeline line)
 {
-    this->unfold();
     line.unfold();
     int n1 = main.size();
     int n2 = line.main.size();
@@ -179,6 +178,12 @@ Timelines::Timelines(QString tempo)
 
 void Timelines::append(QString duration, int pos)
 {
+    if (!m_repeat_stack.isEmpty())
+    {
+        m_repeat_stack.last().append(duration, pos);
+        return;
+    }
+
     if (m_end_signal || timelines.isEmpty())
         add_timeline();
 
@@ -212,21 +217,49 @@ void Timelines::not_end_timeline()
 
 void Timelines::add_alternative()
 {
-    timelines.last().add_alternative();
+    if (!m_repeat_stack.isEmpty())
+        m_repeat_stack.last().add_alternative();
+    else
+        timelines.last().add_alternative();
 }
 
 
 void Timelines::set_repetition(int rep)
 {
-    timelines.last().set_repetition(rep);
+    if (!m_repeat_stack.isEmpty())
+        m_repeat_stack.last().set_repetition(rep);
+    else
+        timelines.last().set_repetition(rep);
 }
 
 void Timelines::set_speed_factor(QString fraction)
 {
+    if (!m_repeat_stack.isEmpty())
+    {
+        m_repeat_stack.last().set_speed_factor(fraction);
+        return;
+    }
+
     if (m_end_signal || timelines.isEmpty())
         add_timeline();
 
     timelines.last().set_speed_factor(fraction);
+}
+
+void Timelines::push_repeat(int rep)
+{
+    m_repeat_stack.append(Timeline(m_tempo));
+    m_repeat_stack.last().set_repetition(rep);
+}
+
+void Timelines::pop_repeat()
+{
+    Timeline tl = m_repeat_stack.takeLast();
+    tl.unfold();
+    if (!m_repeat_stack.isEmpty())
+        m_repeat_stack.last().append(tl);
+    else
+        timelines.append(tl);
 }
 
 

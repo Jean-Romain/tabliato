@@ -416,7 +416,7 @@ void TabliatoProcessor::parseMusic()
 
                     // parse volta ou segno after repeat
                     QString tmp = symbols[i+1];
-                    if (tmp != "volta" || tmp != "segno")
+                    if (tmp != "volta" && tmp != "segno")
                     if (tmp.size() < 2)
                     {
                         throw std::logic_error("\\repeat doit être suivit des mots clé 'volta' ou 'segno'");
@@ -438,8 +438,7 @@ void TabliatoProcessor::parseMusic()
                         throw std::logic_error("\\repeat volta doit être suivit d'un nombre supérieur ou égal à 2.");
                     }
 
-                    timeline.add_timeline();
-                    timeline.set_repetition(repeat);
+                    timeline.push_repeat(repeat);
                     while(i < symbols.size()-1 && !isOpenBracket(symbols[i]))
                     {
                         i++;
@@ -514,10 +513,42 @@ void TabliatoProcessor::parseMusic()
                 if (scope == REPEAT)
                 {
                     timeline.end_timeline();
+
+                    // En syntaxe LilyPond, le bloc \alternative arrive après
+                    // la fermeture du \repeat. On regarde le prochain symbole
+                    // significatif (en ignorant retours à la ligne et commentaires) :
+                    // si c'est \alternative, on garde la répétition sur la pile
+                    // jusqu'à la fermeture de l'alternative.
+                    int j = i + 1;
+                    while (j < symbols.size())
+                    {
+                        if (isNewLine(symbols[j]))
+                        {
+                            j++;
+                            continue;
+                        }
+                        if (getType(symbols[j]) == COMMENT)
+                        {
+                            while (j < symbols.size() && !isNewLine(symbols[j]))
+                                j++;
+                            continue;
+                        }
+                        break;
+                    }
+
+                    if (j < symbols.size() && symbols[j] == "\\alternative")
+                    {
+                        // Ne pas dépiler tout de suite : l'alternative suivra
+                    }
+                    else
+                    {
+                        timeline.pop_repeat();
+                    }
                 }
                 else if (scope == ALTERNATIVE)
                 {
                     timeline.end_timeline();
+                    timeline.pop_repeat();
                 }
                 else if (scope == TUPLET)
                 {

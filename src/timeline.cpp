@@ -70,29 +70,18 @@ void Timeline::append(QString duration, int pos)
 void Timeline::append(Timeline line)
 {
     line.unfold();
-    int n1 = main.size();
-    int n2 = line.main.size();
-    int n = n1 + n2;
 
-    if (n1 == 0 && n2 == 0) return;
+    // Une répétition imbriquée appartient au bloc en cours d'écriture : le corps
+    // de la répétition parente ou son alternative courante. Le nombre de
+    // répétitions de la parente (m_repeat) doit être conservé.
+    TimeUnits* target = alternatives.isEmpty() ? &main : &alternatives.last();
 
-    TimeUnits units;
-    units.reserve(n);
-
-    for (int i = 0 ; i < n1 ; i++)
-        units.insert(units.end(), main[i]);
-
-    for (int i = 0 ; i < n2 ; i++)
-        units.insert(units.end(), line.main[i]);
-
-
-    units[0].time = units[0].duration;
-    for (int i = 1 ; i < n ; i++)
-        units[i].time = units[i].duration + units[i-1].time;
-
-    main = units;
-    m_repeat = 1;
-    return;
+    for (const TimeUnit& unit : line.main)
+    {
+        TimeUnit tu = unit;
+        tu.time = tu.duration + (target->isEmpty() ? 0 : target->last().time);
+        target->append(tu);
+    }
 }
 
 void Timeline::add_alternative()
@@ -139,27 +128,24 @@ void Timeline::unfold()
     TimeUnits units;
     units.reserve(n);
 
-    if (n1 > 0)
+    for (int k = 0 ; k < r1 ; k++)
     {
-        for (int k = 0 ; k < r1 ; k++)
+        for (int i = 0 ; i < n1 ; i++)
+            units.insert(units.end(), main[i]);
+
+        if (alternatives.size() > 0)
         {
-            for (int i = 0 ; i < n1 ; i++)
-                units.insert(units.end(), main[i]);
-
-            if (alternatives.size() > 0)
-            {
-                for (int i = 0 ; i < alternatives[k].size() ; i++)
-                    units.insert(units.end(), alternatives[k][i]);
-            }
+            for (int i = 0 ; i < alternatives[k].size() ; i++)
+                units.insert(units.end(), alternatives[k][i]);
         }
-
-        units[0].time = units[0].duration;
-        for (int i = 1 ; i < units.size() ; i++)
-             units[i].time = units[i].duration + units[i-1].time;
     }
+
+    for (int i = 0 ; i < units.size() ; i++)
+        units[i].time = units[i].duration + (i > 0 ? units[i-1].time : 0);
 
     main = units;
     m_repeat = 1;
+    alternatives.clear();   // unfold() peut être rappelé : ne rien dupliquer
 
 
     //qDebug() << units;
